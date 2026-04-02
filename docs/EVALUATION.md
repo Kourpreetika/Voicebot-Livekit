@@ -49,3 +49,23 @@ Use this checklist while running your final demo and collecting proof artifacts.
 | Language switch success | ____ / ____ | 100% |
 | Scope violations found | ____ | 0 |
 
+## G. Final Report Command
+
+After running your sessions and generating `logs/*_summary.json`, run:
+
+```powershell
+python tools/generate_report.py
+```
+
+Attach `docs/FINAL_REPORT.md` in your submission bundle.
+
+## H. One-Command Submission Bundle
+
+To auto-run tests, regenerate the report, and collect docs/logs:
+
+```powershell
+python tools/prepare_submission.py
+```
+
+Output folder: `submission/` (with `MANIFEST.txt`).
+

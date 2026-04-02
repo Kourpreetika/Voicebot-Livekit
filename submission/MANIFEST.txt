@@ -1,0 +1,14 @@
+Submission bundle generated: 2026-04-02T17:15:56
+
+Included files:
+- README.md
+- docs/EVALUATION.md
+- docs/TEST_CONVERSATIONS.md
+- docs/ARCHITECTURE.md
+- docs/SETUP.md
+- docs/DEPLOYMENT.md
+- docs/TROUBLESHOOTING.md
+- docs/FINAL_REPORT.md
+
+NOTE: No *_summary.json files found in logs/
+Run at least one LiveKit session and rerun this script.

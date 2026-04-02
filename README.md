@@ -55,6 +55,22 @@ Use these docs for final screening submission:
 - `docs/EVALUATION.md` - rubric-style checklist and metrics table
 - `docs/TEST_CONVERSATIONS.md` - ready-to-run test scripts (English/Hindi/scope)
 
+Generate an aggregated final report from session summaries:
+
+```powershell
+python tools/generate_report.py
+```
+
+This writes `docs/FINAL_REPORT.md`.
+
+Build a full submission bundle (runs tests + report + collects artifacts):
+
+```powershell
+python tools/prepare_submission.py
+```
+
+This writes everything into `submission/` with a `MANIFEST.txt`.
+
 ## Tests
 
 Unit tests cover the deterministic parts (language detection heuristics and scope redirect checks):
