@@ -94,7 +94,8 @@ class VoicebotAgent(Agent):
             hints.append(language_instruction(lang))
 
         esc = self._scope.user_hits_escalation_topic(text)
-        if not esc.allowed:
+        out = self._scope.user_is_out_of_scope(text)
+        if not esc.allowed or not out.allowed:
             hints.append(
                 "The user touched a restricted topic. Do not provide pricing, legal, or binding commitments. "
                 f"Use this redirect style: {self._scope.redirect_phrase}"
@@ -185,29 +186,37 @@ async def entrypoint(ctx: JobContext) -> None:
         vad=vad,
     )
 
-    await session.start(
-        room=ctx.room,
-        agent=VoicebotAgent(
-            instructions=instructions,
-            conv=conv,
-            scope=scope,
-            third_language_code=settings.third_language_code,
-        ),
-        room_options=room_io.RoomOptions(
-            audio_input=room_io.AudioInputOptions(
-                noise_cancellation=(
-                    lambda params: (
-                        noise_cancellation.BVCTelephony()
-                        if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
-                        else noise_cancellation.BVC()
-                    )
-                )
-                if noise_cancellation
-                else None
+    try:
+        await session.start(
+            room=ctx.room,
+            agent=VoicebotAgent(
+                instructions=instructions,
+                conv=conv,
+                scope=scope,
+                third_language_code=settings.third_language_code,
             ),
-        ),
-    )
-    await ctx.connect()
+            room_options=room_io.RoomOptions(
+                audio_input=room_io.AudioInputOptions(
+                    noise_cancellation=(
+                        lambda params: (
+                            noise_cancellation.BVCTelephony()
+                            if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
+                            else noise_cancellation.BVC()
+                        )
+                    )
+                    if noise_cancellation
+                    else None
+                ),
+            ),
+        )
+    except Exception:
+        logger.exception("session.start failed")
+        raise
+    try:
+        await ctx.connect()
+    except Exception:
+        logger.exception("ctx.connect failed")
+        raise
 
 
 if __name__ == "__main__":
