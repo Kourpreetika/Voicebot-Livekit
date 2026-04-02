@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import time
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +95,7 @@ class VoicebotAgent(Agent):
         self._third = third_language_code
         self._voice_en_in = voice_en_in
         self._voice_hi = voice_hi
+        self._pending_user_turn_started_at: float | None = None
 
     def _update_tts_for_language(self, lang: str) -> None:
         """
@@ -141,6 +143,7 @@ class VoicebotAgent(Agent):
         if lang != "und":
             self._conv.set_language(lang)
             self._update_tts_for_language(lang)
+        self._pending_user_turn_started_at = time.time()
         self._conv.append_turn(
             "user",
             text,
@@ -174,9 +177,17 @@ class VoicebotAgent(Agent):
 
     async def llm_node(self, chat_ctx: llm.ChatContext, tools: list[llm.Tool], model_settings):
         buf: list[str] = []
+        first_chunk_seen = False
 
         async def _collect():
+            nonlocal first_chunk_seen
             async for chunk in Agent.default.llm_node(self, chat_ctx, tools, model_settings):
+                if not first_chunk_seen and self._pending_user_turn_started_at is not None:
+                    # Approximate end-to-end response latency for this turn.
+                    elapsed_ms = (time.time() - self._pending_user_turn_started_at) * 1000.0
+                    self._conv.add_turn_latency_ms(elapsed_ms)
+                    self._pending_user_turn_started_at = None
+                    first_chunk_seen = True
                 if isinstance(chunk, FlushSentinel):
                     yield chunk
                     continue

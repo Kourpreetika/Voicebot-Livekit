@@ -27,6 +27,7 @@ class ConversationContext:
     turn_count: int = 0
     sentiment: Literal["positive", "neutral", "negative"] = "neutral"
     topic_categories: list[str] = field(default_factory=list)
+    turn_latencies_ms: list[float] = field(default_factory=list)
 
     def to_json_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -82,6 +83,11 @@ class ConversationManager:
 
     def analytics_summary(self) -> dict[str, Any]:
         duration_s = max(0.0, time.time() - self.ctx.conversation_start_time)
+        avg_latency = (
+            round(sum(self.ctx.turn_latencies_ms) / len(self.ctx.turn_latencies_ms), 2)
+            if self.ctx.turn_latencies_ms
+            else None
+        )
         return {
             "conversation_id": self.ctx.conversation_id,
             "duration_seconds": round(duration_s, 2),
@@ -91,7 +97,13 @@ class ConversationManager:
             "final_language": self.ctx.current_language,
             "topic_categories": list(self.ctx.topic_categories),
             "scenario": self.ctx.scenario,
+            "turn_latencies_ms": self.ctx.turn_latencies_ms,
+            "avg_turn_latency_ms": avg_latency,
         }
+
+    def add_turn_latency_ms(self, value_ms: float) -> None:
+        if value_ms >= 0:
+            self.ctx.turn_latencies_ms.append(round(value_ms, 2))
 
     def write_session_end(self) -> None:
         summary = self.analytics_summary()

@@ -45,6 +45,14 @@ python -u src/main.py console
 ## Logs & Conversation Audit Trail
 
 Conversation turns and a per-session JSONL audit trail are written to `logs/`.
+Session summaries include turn counts, language-switch history, and approximate turn latency metrics.
+
+## Evaluation Artifacts
+
+Use these docs for final screening submission:
+
+- `docs/EVALUATION.md` - rubric-style checklist and metrics table
+- `docs/TEST_CONVERSATIONS.md` - ready-to-run test scripts (English/Hindi/scope)
 
 ## Tests
 
