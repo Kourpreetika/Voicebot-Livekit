@@ -46,6 +46,36 @@ def _configure_logging() -> None:
     )
 
 
+def _extract_explicit_language_preference(text: str) -> str | None:
+    """
+    Detect explicit language preference requests independent of language detection.
+    """
+    t = (text or "").strip().lower()
+    if not t:
+        return None
+
+    hindi_markers = (
+        "hindi",
+        "हिंदी",
+        "हिन्दी",
+        "hindi mein",
+        "हिंदी में",
+        "हिन्दी में",
+    )
+    english_markers = (
+        "english",
+        "अंग्रेज़ी",
+        "अंग्रेजी",
+        "english please",
+    )
+
+    if any(m in t for m in hindi_markers):
+        return "hi"
+    if any(m in t for m in english_markers):
+        return "en"
+    return None
+
+
 class VoicebotAgent(Agent):
     """Scenario-bound agent with language hints, scope nudges, and audit logging."""
 
@@ -78,7 +108,8 @@ class VoicebotAgent(Agent):
         new_message: llm.ChatMessage,
     ) -> None:
         text = new_message.text_content() or ""
-        lang = detect_language(text, self._third)
+        explicit_pref = _extract_explicit_language_preference(text)
+        lang = explicit_pref or detect_language(text, self._third)
         if lang != "und":
             self._conv.set_language(lang)
         self._conv.append_turn(
@@ -88,10 +119,17 @@ class VoicebotAgent(Agent):
         )
 
         hints: list[str] = []
-        if lang == "und":
-            hints.append(language_instruction("und"))
+        if lang == "hi":
+            hints.append(
+                "IMPORTANT: For this turn, respond only in Hindi using natural conversational style. "
+                "Do not switch to English unless the user explicitly requests English."
+            )
+        elif lang == "en":
+            hints.append(
+                "IMPORTANT: For this turn, respond in English (Indian English style)."
+            )
         else:
-            hints.append(language_instruction(lang))
+            hints.append(language_instruction("und"))
 
         esc = self._scope.user_hits_escalation_topic(text)
         out = self._scope.user_is_out_of_scope(text)
