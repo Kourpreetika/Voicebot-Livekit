@@ -10,8 +10,6 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
-from sentiment import infer_sentiment
-
 logger = logging.getLogger("voicebot.conversation")
 
 Role = Literal["user", "assistant", "system"]
@@ -91,7 +89,7 @@ class ConversationManager:
         )
 
     def update_sentiment_from_user_text(self, text: str) -> None:
-        sentiment = infer_sentiment(text)
+        sentiment = _infer_sentiment(text)
         self.ctx.sentiment = sentiment
         self.ctx.sentiment_history.append(sentiment)
 
@@ -151,3 +149,12 @@ class ConversationManager:
             f"Scenario={self.ctx.scenario}, final_language={self.ctx.current_language}, "
             f"sentiment={self.ctx.sentiment}, turns={self.ctx.turn_count}."
         )
+
+
+def _infer_sentiment(text: str) -> Literal["positive", "neutral", "negative"]:
+    n = (text or "").lower()
+    if any(x in n for x in ("great", "good", "thanks", "बहुत अच्छा", "धन्यवाद")):
+        return "positive"
+    if any(x in n for x in ("bad", "worst", "hate", "खराब", "बेकार")):
+        return "negative"
+    return "neutral"

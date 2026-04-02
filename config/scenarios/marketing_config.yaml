@@ -1,0 +1,26 @@
+scenario: marketing
+display_name: Marketing nurture bot
+allowed_topics:
+  - success_stories
+  - industry_trends
+  - webinars_resources
+  - pain_point_discovery
+  - readiness_for_sales
+  - general_product_overview
+out_of_scope_topics:
+  - specific_pricing
+  - binding_commitments
+  - confidential_clients
+  - personalized_recommendations_without_context
+redirect_phrase: >-
+  I can help with educational resources and use cases. For commercial terms, I can
+  route you to the appropriate team.
+escalation_triggers:
+  - exact price
+  - confidential
+  - guarantee
+indian_english_style: true
+languages:
+  primary:
+    - en
+    - hi

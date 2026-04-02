@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 load_dotenv(_ROOT / ".env.local")
 load_dotenv(_ROOT / ".env")
 
-from config.settings import AppSettings, get_sales_config, load_sales_prompt
+from config.settings import AppSettings, get_scenario_config, load_system_prompt
 from conversation_manager import ConversationManager
 from language_detector import detect_language, language_instruction
 from livekit_manager import build_session, load_vad
@@ -216,8 +216,8 @@ server.setup_fnc = load_vad
 
 
 def _build_instructions(settings: AppSettings) -> str:
-    base = load_sales_prompt()
-    extra = get_sales_config()
+    base = load_system_prompt(settings.scenario)
+    extra = get_scenario_config(settings.scenario)
     lines = [base, f"\nScenario config: {extra.get('display_name', settings.scenario)}"]
     return "\n".join(lines)
 
@@ -229,7 +229,7 @@ async def entrypoint(ctx: JobContext) -> None:
     if settings.openai_api_key:
         os.environ.setdefault("OPENAI_API_KEY", settings.openai_api_key)
 
-    scenario_cfg = get_sales_config()
+    scenario_cfg = get_scenario_config(settings.scenario)
     conv = ConversationManager(scenario=settings.scenario, log_dir=_ROOT / "logs")
     scope = ScopeValidator(scenario_cfg)
     instructions = _build_instructions(settings)
