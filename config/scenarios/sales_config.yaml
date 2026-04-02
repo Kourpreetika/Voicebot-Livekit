@@ -1,0 +1,27 @@
+scenario: sales
+display_name: Sales education bot
+allowed_topics:
+  - product_features
+  - benefits
+  - technical_functionality
+  - case_studies
+  - objections_handling
+  - documentation
+out_of_scope_topics:
+  - order_processing
+  - pricing_payment_terms
+  - legal_compliance_advice
+  - custom_dev_commitments
+redirect_phrase: >-
+  That topic is best handled by our sales operations team. I can explain product capabilities
+  and share resources. Shall I arrange a follow-up with the right specialist?
+escalation_triggers:
+  - purchase order
+  - invoice
+  - legal
+  - compliance sign-off
+indian_english_style: true
+languages:
+  primary:
+    - en
+    - hi

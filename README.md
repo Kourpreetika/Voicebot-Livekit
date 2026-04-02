@@ -1,0 +1,56 @@
+# LiveKit Multilingual Voicebot (Screening Project)
+
+This project implements a multilingual voice assistant using **LiveKit Agents**. It supports **English + Hindi** by default, with optional third-language hints.
+
+## Scenario
+
+Set `SCENARIO` to one of:
+
+`presale` (Presale discovery bot)  
+`sales` (Product pitch education bot)  
+`marketing` (Lead nurturing bot)
+
+The bot enforces scenario boundaries (no pricing/legal/contract/order handling).
+
+## Prerequisites
+
+- Python `3.10+`
+- A LiveKit Cloud project (or self-hosted LiveKit server)
+- API keys for your STT/LLM/TTS providers
+- (Recommended) ElevenLabs voice IDs for Indian English + Hindi
+
+## Configure
+
+1. Copy `.env.example` to `.env.local`
+2. Fill in:
+   - `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`
+   - `OPENAI_API_KEY` (used by the LLM via LiveKit Inference)
+   - `ELEVENLABS_VOICE_EN_IN` (Indian English voice)
+   - `ELEVENLABS_VOICE_HI` (Hindi voice)
+
+## Run locally
+
+### Development (connects to LiveKit and enables hot reload)
+
+```powershell
+python -u src/main.py dev
+```
+
+### Console mode (local audio input/output)
+
+```powershell
+python -u src/main.py console
+```
+
+## Logs & Conversation Audit Trail
+
+Conversation turns and a per-session JSONL audit trail are written to `logs/`.
+
+## Tests
+
+Unit tests cover the deterministic parts (language detection heuristics and scope redirect checks):
+
+```powershell
+pytest -q
+```
+

@@ -1,0 +1,12 @@
+# LiveKit voice agent (assignment: multilingual screening project)
+livekit-agents[openai,silero,deepgram,cartesia,turn-detector]~=1.4
+livekit-plugins-noise-cancellation
+python-dotenv>=1.0.1
+pyyaml>=6.0.1
+langdetect>=1.0.9
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+
+# tests
+pytest>=8.0.0
+pytest-asyncio>=0.24.0

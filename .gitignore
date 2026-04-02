@@ -1,0 +1,21 @@
+# Secrets / local configuration
+.env.local
+.env
+
+# Python caches / venv
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime logs (keep only gitkeep)
+logs/
+!logs/.gitkeep
+
+# Model artifacts downloaded by plugins
+**/*.onnx
+**/*.pt
+
