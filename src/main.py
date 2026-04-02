@@ -85,11 +85,39 @@ class VoicebotAgent(Agent):
         conv: ConversationManager,
         scope: ScopeValidator,
         third_language_code: str | None,
+        voice_en_in: str,
+        voice_hi: str,
     ) -> None:
         super().__init__(instructions=instructions)
         self._conv = conv
         self._scope = scope
         self._third = third_language_code
+        self._voice_en_in = voice_en_in
+        self._voice_hi = voice_hi
+
+    def _update_tts_for_language(self, lang: str) -> None:
+        """
+        Update TTS runtime options per detected language so voice output actually switches.
+        """
+        tts_engine = self.tts
+        if not tts_engine or not hasattr(tts_engine, "update_options"):
+            return
+
+        # Prefer explicit Hindi voice for Hindi turns; otherwise default to English voice.
+        if lang == "hi":
+            target_voice = self._voice_hi or self._voice_en_in
+            target_lang = "hi"
+        else:
+            target_voice = self._voice_en_in or self._voice_hi
+            target_lang = "en"
+
+        # Update only when we have a configured voice id.
+        if not target_voice:
+            return
+        try:
+            tts_engine.update_options(voice=target_voice, language=target_lang)
+        except Exception:
+            logger.exception("failed to update TTS options", extra={"lang": lang})
 
     async def on_enter(self) -> None:
         await self.session.generate_reply(
@@ -112,6 +140,7 @@ class VoicebotAgent(Agent):
         lang = explicit_pref or detect_language(text, self._third)
         if lang != "und":
             self._conv.set_language(lang)
+            self._update_tts_for_language(lang)
         self._conv.append_turn(
             "user",
             text,
@@ -232,6 +261,8 @@ async def entrypoint(ctx: JobContext) -> None:
                 conv=conv,
                 scope=scope,
                 third_language_code=settings.third_language_code,
+                voice_en_in=settings.elevenlabs_voice_en_in,
+                voice_hi=settings.elevenlabs_voice_hi,
             ),
             room_options=room_io.RoomOptions(
                 audio_input=room_io.AudioInputOptions(
