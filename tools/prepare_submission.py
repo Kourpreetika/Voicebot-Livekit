@@ -25,7 +25,6 @@ def _safe_copy(src: Path, dst: Path) -> bool:
 
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
-    docs_dir = root / "docs"
     logs_dir = root / "logs"
     submission_dir = root / "submission"
 
@@ -45,13 +44,7 @@ def main() -> None:
     # Core docs.
     for rel in [
         "README.md",
-        "docs/EVALUATION.md",
-        "docs/TEST_CONVERSATIONS.md",
-        "docs/ARCHITECTURE.md",
-        "docs/SETUP.md",
-        "docs/DEPLOYMENT.md",
-        "docs/TROUBLESHOOTING.md",
-        "docs/FINAL_REPORT.md",
+        "FINAL_REPORT.md",
     ]:
         src = root / rel
         dst = submission_dir / rel

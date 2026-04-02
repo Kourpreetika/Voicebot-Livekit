@@ -11,7 +11,7 @@ import yaml
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ScenarioName = Literal["presale", "sales", "marketing"]
+ScenarioName = Literal["sales"]
 
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,7 +30,8 @@ class AppSettings(BaseSettings):
     openai_api_key: str | None = Field(default=None, validation_alias="OPENAI_API_KEY")
     openai_model: str = Field(default="gpt-4o-mini", validation_alias="OPENAI_MODEL")
 
-    scenario: ScenarioName = Field(default="presale", validation_alias="SCENARIO")
+    # Project is intentionally locked to the sales scenario.
+    scenario: ScenarioName = Field(default="sales", validation_alias="SCENARIO")
     agent_name: str = Field(default="voicebot-screening", validation_alias="AGENT_NAME")
 
     elevenlabs_voice_en_in: str = Field(default="", validation_alias="ELEVENLABS_VOICE_EN_IN")

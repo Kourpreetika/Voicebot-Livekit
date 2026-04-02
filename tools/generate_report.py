@@ -88,7 +88,7 @@ def _build_markdown(summaries: list[dict[str, Any]]) -> str:
 def main() -> None:
     project_root = Path(__file__).resolve().parents[1]
     log_dir = project_root / "logs"
-    out_path = project_root / "docs" / "FINAL_REPORT.md"
+    out_path = project_root / "FINAL_REPORT.md"
 
     summaries = _collect_summaries(log_dir)
     report_md = _build_markdown(summaries)
