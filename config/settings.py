@@ -1,17 +1,14 @@
-"""Application settings loaded from environment and scenario YAML."""
+"""Application settings and sales-only config loading."""
 
 from __future__ import annotations
 
 import os
-from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 import yaml
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-ScenarioName = Literal["sales"]
 
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,14 +28,11 @@ class AppSettings(BaseSettings):
     openai_model: str = Field(default="gpt-4o-mini", validation_alias="OPENAI_MODEL")
 
     # Project is intentionally locked to the sales scenario.
-    scenario: ScenarioName = Field(default="sales", validation_alias="SCENARIO")
+    scenario: str = Field(default="sales", validation_alias="SCENARIO")
     agent_name: str = Field(default="voicebot-screening", validation_alias="AGENT_NAME")
 
     elevenlabs_voice_en_in: str = Field(default="", validation_alias="ELEVENLABS_VOICE_EN_IN")
     elevenlabs_voice_hi: str = Field(default="", validation_alias="ELEVENLABS_VOICE_HI")
-
-    third_language_code: str | None = Field(default=None, validation_alias="THIRD_LANGUAGE_CODE")
-
 
 def _load_yaml(path: Path) -> dict[str, Any]:
     if not path.exists():
@@ -47,20 +41,19 @@ def _load_yaml(path: Path) -> dict[str, Any]:
         return yaml.safe_load(f) or {}
 
 
-@lru_cache
-def get_scenario_config(name: ScenarioName) -> dict[str, Any]:
-    path = _ROOT / "config" / "scenarios" / f"{name}_config.yaml"
+def get_sales_config() -> dict[str, Any]:
+    path = _ROOT / "config" / "scenarios" / "sales_config.yaml"
     data = _load_yaml(path)
-    data["scenario_name"] = name
+    data["scenario_name"] = "sales"
     return data
 
 
-def get_system_prompt_path(name: ScenarioName) -> Path:
-    return _ROOT / "config" / "prompts" / f"{name}_system_prompt.txt"
+def get_sales_prompt_path() -> Path:
+    return _ROOT / "config" / "prompts" / "sales_system_prompt.txt"
 
 
-def load_system_prompt(name: ScenarioName) -> str:
-    path = get_system_prompt_path(name)
+def load_sales_prompt() -> str:
+    path = get_sales_prompt_path()
     if not path.exists():
         return "You are a professional voice assistant."
     return path.read_text(encoding="utf-8")

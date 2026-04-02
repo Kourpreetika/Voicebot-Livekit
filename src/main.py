@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 load_dotenv(_ROOT / ".env.local")
 load_dotenv(_ROOT / ".env")
 
-from config.settings import AppSettings, get_scenario_config, load_system_prompt
+from config.settings import AppSettings, get_sales_config, load_sales_prompt
 from conversation_manager import ConversationManager
 from language_detector import detect_language, language_instruction
 from livekit_manager import build_session, load_vad
@@ -85,14 +85,12 @@ class VoicebotAgent(Agent):
         instructions: str,
         conv: ConversationManager,
         scope: ScopeValidator,
-        third_language_code: str | None,
         voice_en_in: str,
         voice_hi: str,
     ) -> None:
         super().__init__(instructions=instructions)
         self._conv = conv
         self._scope = scope
-        self._third = third_language_code
         self._voice_en_in = voice_en_in
         self._voice_hi = voice_hi
         self._pending_user_turn_started_at: float | None = None
@@ -139,7 +137,7 @@ class VoicebotAgent(Agent):
     ) -> None:
         text = new_message.text_content() or ""
         explicit_pref = _extract_explicit_language_preference(text)
-        lang = explicit_pref or detect_language(text, self._third)
+        lang = explicit_pref or detect_language(text)
         if lang != "und":
             self._conv.set_language(lang)
             self._update_tts_for_language(lang)
@@ -218,15 +216,9 @@ server.setup_fnc = load_vad
 
 
 def _build_instructions(settings: AppSettings) -> str:
-    base = load_system_prompt(settings.scenario)
-    extra = get_scenario_config(settings.scenario)
-    third = settings.third_language_code
+    base = load_sales_prompt()
+    extra = get_sales_config()
     lines = [base, f"\nScenario config: {extra.get('display_name', settings.scenario)}"]
-    if third:
-        lines.append(
-            f"If the user speaks language code {third}, respond in that language when confident, "
-            "otherwise offer English or Hindi."
-        )
     return "\n".join(lines)
 
 
@@ -237,7 +229,7 @@ async def entrypoint(ctx: JobContext) -> None:
     if settings.openai_api_key:
         os.environ.setdefault("OPENAI_API_KEY", settings.openai_api_key)
 
-    scenario_cfg = get_scenario_config(settings.scenario)
+    scenario_cfg = get_sales_config()
     conv = ConversationManager(scenario=settings.scenario, log_dir=_ROOT / "logs")
     scope = ScopeValidator(scenario_cfg)
     instructions = _build_instructions(settings)
@@ -272,7 +264,6 @@ async def entrypoint(ctx: JobContext) -> None:
                 instructions=instructions,
                 conv=conv,
                 scope=scope,
-                third_language_code=settings.third_language_code,
                 voice_en_in=settings.elevenlabs_voice_en_in,
                 voice_hi=settings.elevenlabs_voice_hi,
             ),

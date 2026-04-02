@@ -24,7 +24,7 @@ class ConversationContext:
     language_history: list[str] = field(default_factory=list)
     user_intent: str = ""
     entities_extracted: dict[str, Any] = field(default_factory=dict)
-    scenario: str = "presale"
+    scenario: str = "sales"
     conversation_start_time: float = field(default_factory=time.time)
     turn_count: int = 0
     sentiment: Literal["positive", "neutral", "negative"] = "neutral"

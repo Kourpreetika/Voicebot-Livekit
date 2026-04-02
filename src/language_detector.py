@@ -1,4 +1,4 @@
-"""Language detection for English, Hindi, and optional third language (text-based)."""
+"""Language detection for English and Hindi (text-based)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ LangCode = Literal["en", "hi", "und"]
 _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 
 
-def detect_language(text: str, third_code: str | None = None) -> LangCode:
+def detect_language(text: str) -> LangCode:
     """
     Detect primary language from user text. Short or ambiguous input falls back to 'und'.
     """
@@ -33,9 +33,6 @@ def detect_language(text: str, third_code: str | None = None) -> LangCode:
         return "en"
     if code.startswith("hi"):
         return "hi"
-    if third_code and code.startswith(third_code):
-        return "en"
-
     # Romanized Hindi often misclassified; n-grams are imperfect — bias to English for Latin.
     if code in {"mr", "ne", "bh"} and not _DEVANAGARI_RE.search(cleaned):
         return "en"

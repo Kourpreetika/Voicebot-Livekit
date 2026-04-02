@@ -11,6 +11,46 @@ This repository is intentionally locked to `sales`.
 - `SCENARIO=sales` in `.env.local`
 - pricing/discount/order/legal asks are redirected politely
 
+## Repository Structure
+
+```text
+.
+├─ config/
+│  ├─ prompts/
+│  │  └─ sales_system_prompt.txt
+│  ├─ scenarios/
+│  │  └─ sales_config.yaml
+│  └─ settings.py
+├─ src/
+│  ├─ main.py
+│  ├─ livekit_manager.py
+│  ├─ stt_engine.py
+│  ├─ llm_processor.py
+│  ├─ tts_engine.py
+│  ├─ language_detector.py
+│  ├─ scope_validator.py
+│  ├─ sentiment.py
+│  └─ conversation_manager.py
+├─ tests/
+│  ├─ test_language_detector.py
+│  ├─ test_scope_validator.py
+│  └─ test_sentiment.py
+├─ webapp/
+│  ├─ server.py
+│  └─ static/
+│     ├─ index.html
+│     ├─ main.js
+│     └─ styles.css
+├─ tools/
+│  ├─ generate_report.py
+│  └─ prepare_submission.py
+├─ logs/
+├─ .env.example
+├─ requirements.txt
+├─ Dockerfile
+└─ README.md
+```
+
 ## Architecture Overview
 
 High-level runtime flow:
@@ -129,6 +169,12 @@ Required evidence:
 - [ ] LiveKit sessions screenshot
 - [ ] Sample `.jsonl` log
 - [ ] Sample `*_summary.json`
+
+Final submission files:
+- `README.md`
+- `FINAL_REPORT.md` (generated)
+- `logs/*.jsonl` and `logs/*_summary.json` (from real run)
+- screenshots/video artifacts requested by evaluator
 
 ## Test Conversation Scripts
 
