@@ -10,6 +10,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from sentiment import infer_sentiment
+
 logger = logging.getLogger("voicebot.conversation")
 
 Role = Literal["user", "assistant", "system"]
@@ -26,8 +28,12 @@ class ConversationContext:
     conversation_start_time: float = field(default_factory=time.time)
     turn_count: int = 0
     sentiment: Literal["positive", "neutral", "negative"] = "neutral"
+    sentiment_history: list[Literal["positive", "neutral", "negative"]] = field(
+        default_factory=list
+    )
     topic_categories: list[str] = field(default_factory=list)
     turn_latencies_ms: list[float] = field(default_factory=list)
+    conversation_history: list[dict[str, str]] = field(default_factory=list)
 
     def to_json_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -76,6 +82,18 @@ class ConversationManager:
         with self._file.open("a", encoding="utf-8") as f:
             f.write(line + "\n")
         logger.info("turn_logged %s", line[:500])
+        self.ctx.conversation_history.append(
+            {
+                "role": role,
+                "content": content,
+                "language": language or self.ctx.current_language,
+            }
+        )
+
+    def update_sentiment_from_user_text(self, text: str) -> None:
+        sentiment = infer_sentiment(text)
+        self.ctx.sentiment = sentiment
+        self.ctx.sentiment_history.append(sentiment)
 
     def record_topic(self, category: str) -> None:
         if category not in self.ctx.topic_categories:
@@ -97,8 +115,11 @@ class ConversationManager:
             "final_language": self.ctx.current_language,
             "topic_categories": list(self.ctx.topic_categories),
             "scenario": self.ctx.scenario,
+            "sentiment": self.ctx.sentiment,
+            "sentiment_history": self.ctx.sentiment_history,
             "turn_latencies_ms": self.ctx.turn_latencies_ms,
             "avg_turn_latency_ms": avg_latency,
+            "conversation_summary": self._generate_conversation_summary(),
         }
 
     def add_turn_latency_ms(self, value_ms: float) -> None:
@@ -110,3 +131,23 @@ class ConversationManager:
         path = self._log_dir / f"{self.ctx.conversation_id}_summary.json"
         path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         logger.info("session_summary %s", summary)
+
+    def _generate_conversation_summary(self) -> str:
+        """
+        Build a compact summary from the first few user intents and outcome signals.
+        """
+        user_msgs = [
+            x["content"].strip()
+            for x in self.ctx.conversation_history
+            if x.get("role") == "user" and x.get("content", "").strip()
+        ]
+        if not user_msgs:
+            return "No user turns captured."
+
+        first_points = user_msgs[:3]
+        points = "; ".join(first_points)
+        return (
+            f"User discussed: {points}. "
+            f"Scenario={self.ctx.scenario}, final_language={self.ctx.current_language}, "
+            f"sentiment={self.ctx.sentiment}, turns={self.ctx.turn_count}."
+        )

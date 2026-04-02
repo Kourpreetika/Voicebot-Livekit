@@ -46,6 +46,7 @@ python -u src/main.py console
 
 Conversation turns and a per-session JSONL audit trail are written to `logs/`.
 Session summaries include turn counts, language-switch history, and approximate turn latency metrics.
+Session summaries now also include heuristic sentiment tracking and an auto-generated conversation summary paragraph.
 
 ## Evaluation Artifacts
 

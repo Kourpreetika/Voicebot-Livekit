@@ -149,6 +149,7 @@ class VoicebotAgent(Agent):
             text,
             language=lang if lang != "und" else self._conv.ctx.current_language,
         )
+        self._conv.update_sentiment_from_user_text(text)
 
         hints: list[str] = []
         if lang == "hi":
